@@ -52,9 +52,10 @@ Amazon S3 is used to securely store the application data which is fetched to EC2
 > ```
 
 ## 4. VPC Endpoints
-VPC Endpoints provide private connectivity between the VPC and supported AWS services like S3, SSM, SSMmessages and EC2messages . This setup ensures that all traffic between your EC2 instances and these services stays within the AWS network. By removing dependence on public internet routes, VPC Endpoints enhance both security and performance.
-## 5. SSM Automation
-SSM Automation executes the response playbook when invoked by EventBridge. The automation document (runbook) named as **_Guardduty-ec2-Quarantine_** that  removes all existing security groups from the compromised instance and attaches a special quarantine security group that blocks all inbound  except **_bastion host SG_** which is for only allow administrator access and outbound traffic. It can also send notifications, capture instance metadata, and optionally run further diagnostic steps. This ensures the threat is contained immediately while maintaining full audit visibility.
+VPC Endpoints provide private connectivity between the VPC and supported AWS services like S3, SSM, SSMmessages and EC2messages . This setup ensures that all traffic between your EC2 instances and these services stays within the AWS network.By removing dependence on public internet routes, VPC Endpoints enhance both security and performance.
+**(_used default endpoint policy_)**
+## 5. SSM Automation 
+SSM Automation executes the response playbook when invoked by EventBridge. The automation document (YAML format) named as **_Guardduty-ec2-Quarantine_** that  removes all existing security groups from the compromised instance and attaches a special quarantine security group that blocks all inbound  except **_bastion host SG_** which is for only allow administrator access and outbound traffic. It can also send notifications, capture instance metadata, and optionally run further diagnostic steps. This ensures the threat is contained immediately while maintaining full audit visibility.
 ## 6. AWS EventBridge
 Amazon EventBridge acts as the event-driven automation layer. It receives GuardDuty findings and evaluates them against predefined event patterns. When a finding matches—for example, a threat involving an EC2 instance—EventBridge triggers an AWS Systems Manager (SSM) Automation document **(_Guardduty-ec2-Quarantine_)**. This integration enables real-time incident response without manual intervention, allowing the system to automatically isolate the affected instance.
 > **The Event Pattern used to filter EC2 findings is:**
@@ -72,6 +73,36 @@ Amazon EventBridge acts as the event-driven automation layer. It receives GuardD
 >       }
 >     }
 >   }
+> }
+> ```
+
+ * When selecting input parameters,specify security group, IAM role and instance details which fetched to SSM  automation document  for quarantine instance.
+ * **_quarantine-sg_**  ------> Only deny all inbound and outbound traffic except bastion host server which is only aloow for administrator access.
+ * **_SSM Automation role_** ---> Look json file above.
+ * **_Input Parameters : input path_**
+     * > {
+       >  "instanceId": "$.detail.resource.instanceDetails.instanceId"
+       > }
+
+  * **_Input Parameters : input template_**
+    
+
+> This is the JSON structure passed by EventBridge to the SSM Automation Document. It maps the dynamic `instanceId` extracted from the GuardDuty finding to the corresponding parameters in the runbook.
+> 
+> ```json
+> {
+>     "InstanceId": [
+>         "<instanceId>"
+>     ],
+>     "QuarantineSecurityGroupId": [
+>         "sg-quarantine-id"
+>     ],
+>     "AutomationAssumeRole": [
+>         "arn:aws:iam::123456789012:role/SSMAutomationRole"
+>     ],
+>     "SnsTopicArn": [
+>         "arn:aws:sns:us-east-1:123456789012:GuardDutyAlertTopic"
+>     ]
 > }
 > ```
 ## 7. AWS GuardDuty
