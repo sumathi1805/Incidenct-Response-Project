@@ -1,0 +1,52 @@
+description: GuardDuty-triggered Automation to Isolate a Compromised EC2 Instance (Simple Version)
+schemaVersion: '0.3'
+assumeRole: '{{ AutomationAssumeRole }}'
+parameters:
+  InstanceId:
+    type: String
+    description: ID of the instance to isolate.
+  QuarantineSecurityGroupId:
+    type: String
+    description: The ID of the Security Group to apply for isolation.
+  AutomationAssumeRole:
+    type: String
+    description: The ARN of the IAM role for this Automation.
+  SnsTopicArn:
+    type: String
+    description: The ARN of the SNS topic to send notifications.
+mainSteps:
+  - description: Get the first Security Group ID for logs.
+    name: DescribeInstance
+    action: aws:executeAwsApi
+    nextStep: ApplyQuarantineSG
+    isEnd: false
+    inputs:
+      Service: ec2
+      Api: DescribeInstances
+      InstanceIds:
+        - '{{ InstanceId }}'
+    outputs:
+      - Name: CurrentSecurityGroupId
+        Selector: $.Reservations[0].Instances[0].SecurityGroups[0].GroupId
+        Type: String
+  - description: Replace existing security group with the Quarantine Security Group.
+    name: ApplyQuarantineSG
+    action: aws:executeAwsApi
+    nextStep: NotifyQuarantine
+    isEnd: false
+    inputs:
+      Service: ec2
+      Api: ModifyInstanceAttribute
+      InstanceId: '{{ InstanceId }}'
+      Groups:
+        - '{{ QuarantineSecurityGroupId }}'
+  - description: Send SNS notification that the instance has been quarantined.
+    name: NotifyQuarantine
+    action: aws:executeAwsApi
+    isEnd: true
+    inputs:
+      Service: sns
+      Api: Publish
+      TopicArn: '{{ SnsTopicArn }}'
+      Subject: 'SSM Automation Alert: Instance Quarantine'
+      Message: 'GuardDuty triggered Automation: Instance {{ InstanceId }} has been quarantined by applying security group {{ QuarantineSecurityGroupId }}. Original Security Group: {{ DescribeInstance.CurrentSecurityGroupId }}'
