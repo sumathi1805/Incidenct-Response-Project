@@ -13,6 +13,9 @@ Amazon GuardDuty continuously monitors AWS accounts and workloads for malicious 
   * SNS (Simple Notification Service)
   * ELB (Elastic Load Balancer)   --------->(optional)
   * ASG (Auto Scaling Group)      --------->(optional)
+
+![incident-Response-Project](https://github.com/user-attachments/assets/360c802a-df60-488a-8beb-3c96f3ce238b)
+
 # Description
 ## 1. Virtual Private Cloud
 The Amazon VPC serves as the secure foundation of the project, providing an isolated network environment for all deployed AWS resources. It is designed with both public and private subnets to maintain network segmentation and security. The public subnet allows limited access to internet-facing resources, while the private subnet houses sensitive instances such as application servers, which cannot be accessed directly from the internet. Network routing, security groups, and network ACLs within the VPC are configured to tightly control communication between subnets and other AWS services.
