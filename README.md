@@ -113,6 +113,38 @@ Amazon GuardDuty is the core security monitoring service in this project. It con
 ## 8. SNS
 Amazon SNS provides real-time notifications whenever an automation workflow is triggered. When an EC2 instance **_(Appserver)_** is quarantined by the SSM document, SNS sends alerts to the security team via email.
 
+## Key Features
+
+* Automated threat detection using GuardDuty
+* Event-driven incident response using EventBridge
+* Automatic EC2 isolation using SSM Automation
+* Secure architecture with private subnets and VPC endpoints
+* Real-time notifications using SNS
+
+## Use Case
+
+This solution helps organizations automatically respond to security threats by isolating compromised EC2 instances, reducing response time, and minimizing potential damage without manual intervention.
+
+## Challenges & Learnings
+### Challenges
+
+- Configuring IAM permissions for SSM Automation to modify EC2 security groups
+- Creating accurate EventBridge rules to filter EC2-related GuardDuty findings
+- Ensuring isolation without blocking administrative access
+
+### Learnings
+
+- Gained hands-on experience with automated incident response in AWS
+- Learned integration between GuardDuty, EventBridge, and SSM
+- Improved understanding of secure VPC architecture and network isolation
+
+## Outcome
+
+This project demonstrates how to build an automated, scalable, and secure incident response system in AWS that detects threats and responds in real time without manual intervention.
+
+
+
+
 
 
 
